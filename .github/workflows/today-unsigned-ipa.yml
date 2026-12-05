@@ -1,0 +1,56 @@
+name: Today Unsigned IPA
+
+# Собирает неподписанный .ipa. Ставится на iPhone через Sideloadly
+# с бесплатным Apple ID: сертификат на 7 дней, максимум 3 приложения.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project Today.xcodeproj \
+                     -scheme Today \
+                     -configuration Release \
+                     -sdk iphoneos \
+                     -destination 'generic/platform=iOS' \
+                     -derivedDataPath build \
+                     CODE_SIGN_IDENTITY="" \
+                     CODE_SIGNING_REQUIRED=NO \
+                     CODE_SIGNING_ALLOWED=NO \
+                     build
+
+      - name: Package IPA
+        run: |
+          rm -rf Payload Today.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Today.app Payload/
+          zip -qry Today.ipa Payload
+          ls -lh Today.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Today-unsigned-ipa
+          path: Today.ipa
+          if-no-files-found: error
+          retention-days: 30

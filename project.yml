@@ -1,0 +1,63 @@
+name: Today
+
+options:
+  bundleIdPrefix: com.personal
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  MuscleMap:
+    url: https://github.com/melihcolpan/MuscleMap
+    from: 1.9.0
+
+targets:
+  Today:
+    type: application
+    platform: iOS
+    sources:
+      - path: Today
+    dependencies:
+      - package: MuscleMap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.today
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Discipline
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Location is used only to calculate prayer times for your city."
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Reads active energy, heart rate and distance to log workouts."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Saves finished workouts to Health."
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+
+  TodayTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TodayTests
+    dependencies:
+      - target: Today
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Today.app/Today"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Today:
+    build:
+      targets:
+        Today: all
+        TodayTests: [test]
+    test:
+      targets:
+        - TodayTests
